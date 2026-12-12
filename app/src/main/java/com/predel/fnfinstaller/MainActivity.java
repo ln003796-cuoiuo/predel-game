@@ -4,28 +4,24 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.DocumentsContract;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.documentfile.provider.DocumentFile;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Enumeration;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -135,12 +131,12 @@ public class MainActivity extends Activity {
                 unzip(zipUri, temp);
                 File meta = findMeta(temp);
                 if (meta == null) throw new Exception("В ZIP не найден _polymod_meta.json.");
-                String json = new String(java.nio.file.Files.readAllBytes(meta.toPath()), StandardCharsets.UTF_8);
+                String json = readText(meta);
                 Pattern p = Pattern.compile("(\\\"api_version\\\"\\s*:\\s*)\\\"[^\\\"]*\\\"");
                 Matcher m = p.matcher(json);
                 if (!m.find()) throw new Exception("В _polymod_meta.json нет поля api_version.");
                 json = m.replaceFirst(Matcher.quoteReplacement(m.group(1) + "\\"0.8.8\\""));
-                java.nio.file.Files.write(meta.toPath(), json.getBytes(StandardCharsets.UTF_8));
+                writeText(meta, json);
 
                 File modRoot = meta.getParentFile();
                 if (modRoot == null) throw new Exception("Неверная структура архива.");
@@ -163,9 +159,9 @@ public class MainActivity extends Activity {
     }
 
     private void unzip(Uri uri, File dest) throws Exception {
-        try (InputStream raw = getContentResolver().openInputStream(uri);
-             ZipInputStream in = new ZipInputStream(new BufferedInputStream(raw))) {
-            if (raw == null) throw new Exception("Не удалось открыть ZIP.");
+        InputStream raw = getContentResolver().openInputStream(uri);
+        if (raw == null) throw new Exception("Не удалось открыть ZIP.");
+        try (ZipInputStream in = new ZipInputStream(new BufferedInputStream(raw))) {
             ZipEntry entry;
             byte[] buf = new byte[8192];
             while ((entry = in.getNextEntry()) != null) {
@@ -182,6 +178,16 @@ public class MainActivity extends Activity {
                 in.closeEntry();
             }
         }
+    }
+
+    private String readText(File file) throws Exception {
+        try (InputStream in = new java.io.FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] b = new byte[4096]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+    private void writeText(File file, String text) throws Exception {
+        try (OutputStream out = new FileOutputStream(file)) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
     }
 
     private File findMeta(File dir) {
