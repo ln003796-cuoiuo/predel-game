@@ -142,7 +142,15 @@ public class MainActivity extends Activity {
                 json = m.replaceFirst(Matcher.quoteReplacement(m.group(1) + "\"0.8.8\""));
                 writeText(meta, json);
 
-                File modRoot = meta.getParentFile();
+                File modRoot = temp;
+                File[] topLevel = temp.listFiles();
+                File metaParent = meta.getParentFile();
+                int metaDepth = 0;
+                File cursor = metaParent;
+                while (cursor != null && !cursor.equals(temp)) { metaDepth++; cursor = cursor.getParentFile(); }
+                if (topLevel != null && topLevel.length == 1 && topLevel[0].isDirectory() && metaDepth >= 2) {
+                    modRoot = topLevel[0]; // Strip only the redundant outer wrapper; keep the mod's own folder.
+                }
                 if (modRoot == null) throw new Exception("Неверная структура архива.");
                 String modName = safeName(stripZip(displayName(zipUri)));
                 DocumentFile selectedFolder = DocumentFile.fromTreeUri(this, folderUri);
