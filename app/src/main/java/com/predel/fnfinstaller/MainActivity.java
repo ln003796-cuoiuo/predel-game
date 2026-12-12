@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
                 Pattern p = Pattern.compile("(\\\"api_version\\\"\\s*:\\s*)\\\"[^\\\"]*\\\"");
                 Matcher m = p.matcher(json);
                 if (!m.find()) throw new Exception("В _polymod_meta.json нет поля api_version.");
-                json = m.replaceFirst(Matcher.quoteReplacement(m.group(1) + "\\"0.8.8\\""));
+                json = m.replaceFirst(Matcher.quoteReplacement(m.group(1) + "\"0.8.8\""));
                 writeText(meta, json);
 
                 File modRoot = meta.getParentFile();
