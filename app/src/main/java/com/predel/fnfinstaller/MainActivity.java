@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
         root.addView(installButton);
 
         Button cacheButton = makeButton("Мод не загрузился?");
-        cacheButton.setOnClickListener(v -> status.setText("Попробуй очистить только кеш Friday Night Funkin’:\\n1. Открой настройки телефона.\\n2. Приложения → Friday Night Funkin’.\\n3. Память → Очистить кеш.\\n\\nНе нажимай «Очистить данные» — это может удалить настройки и сохранения."));
+        cacheButton.setOnClickListener(v -> status.setText("Попробуй очистить только кеш Friday Night Funkin’:\n1. Открой настройки телефона.\n2. Приложения → Friday Night Funkin’.\n3. Память → Очистить кеш.\n\nНе нажимай «Очистить данные» — это может удалить настройки и сохранения."));
         root.addView(cacheButton);
 
         status = new TextView(this);
