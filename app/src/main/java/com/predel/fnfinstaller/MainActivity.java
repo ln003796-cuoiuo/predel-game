@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         });
         root.addView(zipButton);
 
-        Button folderButton = makeButton("2. Выбрать папку mods");
+        Button folderButton = makeButton("2. Выбрать папку mods (или files, если mods нет)");
         folderButton.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -145,7 +145,13 @@ public class MainActivity extends Activity {
                 File modRoot = meta.getParentFile();
                 if (modRoot == null) throw new Exception("Неверная структура архива.");
                 String modName = safeName(stripZip(displayName(zipUri)));
-                DocumentFile target = DocumentFile.fromTreeUri(this, folderUri);
+                DocumentFile selectedFolder = DocumentFile.fromTreeUri(this, folderUri);
+                DocumentFile target = selectedFolder;
+                if (selectedFolder != null && "files".equalsIgnoreCase(selectedFolder.getName())) {
+                    target = selectedFolder.findFile("mods");
+                    if (target == null) target = selectedFolder.createDirectory("mods");
+                }
+                if (target == null || !target.isDirectory() || !target.canWrite()) throw new Exception("Не удалось открыть или создать папку mods.");
                 DocumentFile existing = target.findFile(modName);
                 if (existing != null) existing.delete();
                 DocumentFile modDir = target.createDirectory(modName);
